@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}{{ game.title }} — GameShop{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMB -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog' %}">Каталог</a></li>
+        <li class="breadcrumb-item active">{{ game.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- LEFT: Image + actions -->
+    <div class="col-lg-4">
+        <div class="rounded-3 overflow-hidden mb-3" style="background-image: url('{{game.image}}');height:280px;display:flex;align-items:center;justify-content:center;font-size:6rem">
+        </div>
+
+        <div class="p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <div class="mb-3">
+                {% if game.price == 0 %}
+                <span class="fs-2 fw-bold" style="color:var(--success)">Бесплатно</span>
+                {% else %}
+                <span class="fs-2 fw-bold text-white">{{ game.price }} ₽</span>
+                {% endif %}
+            </div>
+
+            {% if game.price > 0 %}
+            <a href="{% url 'add_to_cart' game.id %}" class="btn btn-accent w-100 btn-lg mb-2">
+                <i class="bi bi-cart-plus me-2"></i>В корзину
+            </a>
+            {% endif %}
+            <a href="{% url 'catalog' %}" class="btn btn-outline-accent w-100 btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>В каталог
+            </a>
+
+            <hr>
+
+            <ul class="list-unstyled small text-muted mb-0">
+                {% if game.developer %}
+                <li class="mb-1"><strong class="text-white">Разработчик:</strong> {{ game.developer }}</li>
+                {% endif %}
+                {% if game.year %}
+                <li class="mb-1"><strong class="text-white">Год выхода:</strong> {{ game.year }}</li>
+                {% endif %}
+                {% if game.genre %}
+                <li class="mb-1"><strong class="text-white">Жанр:</strong> {{ game.genre }}</li>
+                {% endif %}
+                {% if game.platforms %}
+                <li><strong class="text-white">Платформы:</strong>
+                    {% for p in game.platforms %}
+                    <span class="badge" style="background:rgba(124,58,237,0.2);color:var(--accent-light);font-size:0.7rem">{{ p }}</span>
+                    {% endfor %}
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- STATS FROM MONGODB -->
+        <div class="p-3 rounded-3 mt-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <h6 class="small text-muted mb-2"><i class="bi bi-bar-chart me-1"></i>Статистика (MongoDB)</h6>
+            <div class="d-flex gap-3 text-center">
+                <div>
+                    <div class="fw-bold text-white">{{ stats.views|default:0 }}</div>
+                    <div class="small text-muted">просмотров</div>
+                </div>
+                <div>
+                    <div class="fw-bold text-white">{{ game.rating|default:"—" }}</div>
+                    <div class="small text-muted">рейтинг</div>
+                </div>
+                <div>
+                    <div class="fw-bold text-white">{{ reviews|length }}</div>
+                    <div class="small text-muted">отзывов</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Info + Reviews -->
+    <div class="col-lg-8">
+        <div class="mb-1">
+            <span class="genre-badge">{{ game.genre }}</span>
+        </div>
+        <h1 class="fw-bold text-white mt-2 mb-3">{{ game.title }}</h1>
+
+        <!-- RATING -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="rating-stars fs-4">
+                {% with r=game.rating|default:0 %}
+                {% if r >= 1 %}⭐{% endif %}{% if r >= 2 %}⭐{% endif %}{% if r >= 3 %}⭐{% endif %}{% if r >= 4 %}⭐{% endif %}{% if r >= 5 %}⭐{% endif %}
+                {% endwith %}
+            </div>
+            <span class="text-white fs-5 fw-bold">{{ game.rating|default:"N/A" }}</span>
+            <span class="text-muted small">{{ reviews|length }} отзывов</span>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="mb-4 p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <h5 class="text-white mb-2">Описание</h5>
+            <p class="text-muted mb-0" style="line-height:1.7">{{ game.description }}</p>
+        </div>
+
+        <!-- REVIEWS -->
+        <h4 class="text-white mb-3">Отзывы <span class="text-muted fs-6">({{ reviews|length }})</span></h4>
+
+        {% if can_review %}
+        <div class="p-4 rounded-3 mb-4" style="background:var(--bg-card);border:1px solid var(--accent);border-style:dashed">
+            <h6 class="text-white mb-3">Оставить отзыв</h6>
+            <form action="{% url 'add_review' game.id %}" method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="small text-muted mb-1">Оценка</label>
+                    <select name="rating" class="form-select form-select-sm">
+                        <option value="5">⭐⭐⭐⭐⭐ — Отлично</option>
+                        <option value="4">⭐⭐⭐⭐ — Хорошо</option>
+                        <option value="3">⭐⭐⭐ — Нормально</option>
+                        <option value="2">⭐⭐ — Плохо</option>
+                        <option value="1">⭐ — Ужасно</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <textarea name="text" class="form-control" rows="3" placeholder="Напишите ваш отзыв..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-accent btn-sm">
+                    <i class="bi bi-send me-1"></i>Отправить
+                </button>
+            </form>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="alert alert-info mb-4">
+            <a href="{% url 'login' %}">Войдите</a>, чтобы оставить отзыв.
+        </div>
+        {% endif %}
+
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <strong class="text-white">{{ review.username }}</strong>
+                        <span class="ms-2 rating-stars">
+                            {% for i in "12345" %}{% if forloop.counter <= review.rating %}⭐{% endif %}{% endfor %}
+                        </span>
+                    </div>
+                    <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                </div>
+                <p class="text-muted mb-0 small">{{ review.text }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">Отзывов пока нет. Будьте первым!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

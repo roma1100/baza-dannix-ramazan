@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}GameShop — Купить видеоигры онлайн{% endblock %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="mb-4">
+                    Лучшие игры<br>
+                    <span style="color: var(--accent-light)">по лучшим ценам</span>
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Тысячи игр для PC и консолей. Мгновенная доставка цифровых ключей.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'catalog' %}" class="btn btn-accent btn-lg px-4">
+                        <i class="bi bi-grid me-2"></i>Смотреть каталог
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-accent btn-lg px-4">
+                        Регистрация
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <div style="font-size:8rem; opacity:0.3; filter: blur(1px)">🎮</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <!-- ПОПУЛЯРНЫЕ ИГРЫ -->
+    {% if popular_games %}
+    <div class="mb-5">
+        <h2 class="section-title">
+            <i class="bi bi-fire me-2" style="color:#f59e0b"></i>
+            <span class="highlight">Популярные</span> игры
+        </h2>
+        <div class="row g-3">
+            {% for game in popular_games %}
+            <div class="col-6 col-md-3">
+                {% include 'partials/game_card.html' with game=game %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- НОВИНКИ -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="section-title mb-0">
+                <i class="bi bi-star me-2" style="color:var(--accent-light)"></i>
+                <span class="highlight">Все</span> игры
+            </h2>
+            <a href="{% url 'catalog' %}" class="btn btn-outline-accent btn-sm">
+                Смотреть все <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for game in new_games %}
+            <div class="col-6 col-md-3">
+                {% include 'partials/game_card.html' with game=game %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+{% endblock %}

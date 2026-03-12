@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Поиск: {{ query }} — GameShop{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-white mb-1">Результаты поиска</h2>
+<p class="text-muted mb-4">По запросу «{{ query }}» найдено {{ games|length }} игр</p>
+
+{% if games %}
+<div class="row g-3">
+    {% for game in games %}
+    <div class="col-6 col-md-3">
+        {% include 'partials/game_card.html' with game=game %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div style="font-size:4rem;opacity:0.2">🔍</div>
+    <p class="text-muted mt-3">По запросу «{{ query }}» ничего не найдено</p>
+    <a href="{% url 'catalog' %}" class="btn btn-accent mt-2">В каталог</a>
+</div>
+{% endif %}
+{% endblock %}

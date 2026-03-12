@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Оформление заказа — GameShop{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold text-white mb-4"><i class="bi bi-credit-card me-2"></i>Оформление заказа</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <h5 class="text-white mb-4">Данные доставки</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="small text-muted mb-1">Полное имя *</label>
+                        <input type="text" name="full_name" class="form-control"
+                               value="{{ profile.user.get_full_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted mb-1">Email *</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ user.email }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted mb-1">Телефон *</label>
+                        <input type="tel" name="phone" class="form-control"
+                               value="{% if profile %}{{ profile.phone }}{% endif %}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="small text-muted mb-1">Адрес доставки *</label>
+                        <textarea name="address" class="form-control" rows="3" required>{% if profile %}{{ profile.address }}{% endif %}</textarea>
+                    </div>
+                </div>
+
+          
+
+                <button type="submit" class="btn mt-4 btn-accent w-100 btn-lg">
+                    <i class="bi bi-check-circle me-2"></i>Подтвердить заказ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <h5 class="text-white mb-3">Ваш заказ</h5>
+            {% for item in items %}
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted small">{{ item.game_title }} × {{ item.quantity }}</span>
+                <span class="text-white small fw-bold">{{ item.get_subtotal }} ₽</span>
+            </div>
+            {% endfor %}
+            <hr>
+            <div class="d-flex justify-content-between">
+                <span class="text-white fw-bold">Итого:</span>
+                <span class="fs-5 fw-bold text-white">{{ cart.get_total }} ₽</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

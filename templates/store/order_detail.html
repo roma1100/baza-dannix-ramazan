@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Заказ #{{ order.id }} — GameShop{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'order_list' %}">Заказы</a></li>
+        <li class="breadcrumb-item active">Заказ #{{ order.id }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="text-white mb-0">Заказ #{{ order.id }}</h4>
+                <span class="badge rounded-pill px-3 py-2
+                    {% if order.status == 'delivered' %}bg-success
+                    {% elif order.status == 'cancelled' %}bg-danger
+                    {% elif order.status == 'paid' %}bg-primary
+                    {% else %}bg-warning text-dark{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <table class="table" style="color:var(--text-primary)">
+                <thead>
+                    <tr style="border-color:var(--border)">
+                        <th>Игра</th>
+                        <th class="text-center">Кол-во</th>
+                        <th class="text-end">Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr style="border-color:var(--border)">
+                        <td>🎮 {{ item.game_title }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end fw-bold">{{ item.get_subtotal }} ₽</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="border-color:var(--border)">
+                        <td colspan="2" class="fw-bold text-white">Итого</td>
+                        <td class="text-end fw-bold text-white fs-5">{{ order.total_price }} ₽</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="p-4 rounded-3" style="background:var(--bg-card);border:1px solid var(--border)">
+            <h6 class="text-white mb-3">Информация о заказе</h6>
+            <ul class="list-unstyled small text-muted">
+                <li class="mb-2"><strong class="text-white">Дата:</strong><br>{{ order.created_at|date:"d.m.Y H:i" }}</li>
+                <li class="mb-2"><strong class="text-white">Получатель:</strong><br>{{ order.full_name }}</li>
+                <li class="mb-2"><strong class="text-white">Email:</strong><br>{{ order.email }}</li>
+                <li class="mb-2"><strong class="text-white">Телефон:</strong><br>{{ order.phone }}</li>
+                <li><strong class="text-white">Адрес:</strong><br>{{ order.address }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
